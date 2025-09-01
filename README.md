@@ -1,0 +1,2 @@
+# locales
+TinySprite-Scripts Locales
