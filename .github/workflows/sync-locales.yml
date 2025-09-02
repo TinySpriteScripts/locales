@@ -1,0 +1,98 @@
+name: Sync locales to consumers
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "locales/**"      # adjust to your folder or file paths
+      - ".github/workflows/sync-locales.yml"
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        repo: [
+          # "TinySpriteScripts/tss-namehere",
+
+          # "TinySpriteScripts/tss-achievements",
+          # "TinySpriteScripts/tss-ammoboxes",
+          # "TinySpriteScripts/tss-bbq",
+          "TinySpriteScripts/tss-bikerclubs",
+          # "TinySpriteScripts/tss-blipcreator",
+          "TinySpriteScripts/tss-bossmenu",
+          # "TinySpriteScripts/tss-busjob",
+          "TinySpriteScripts/tss-chnageinterior",
+          "TinySpriteScripts/tss-cinemajob",
+          # "TinySpriteScripts/tss-coastguard",
+          "TinySpriteScripts/tss-comicbook",
+          "TinySpriteScripts/tss-courthouse",
+          # "TinySpriteScripts/tss-crafting",
+          # "TinySpriteScripts/tss-dialogue",
+          "TinySpriteScripts/tss-digitalden",
+          # "TinySpriteScripts/tss-elevator",
+          # "TinySpriteScripts/tss-fakesql",
+          "TinySpriteScripts/tss-fence",
+          # "TinySpriteScripts/tss-fishing",
+          "TinySpriteScripts/tss-foodstalls",
+          "TinySpriteScripts/tss-ganglyfe",
+          # "TinySpriteScripts/tss-gangs",
+          # "TinySpriteScripts/tss-heliattack-commission",
+          # "TinySpriteScripts/tss-hunting",
+          # "TinySpriteScripts/tss-jobdelivery",
+          "TinySpriteScripts/tss-laundering",
+          "TinySpriteScripts/tss-legalcarscrap",
+          # "TinySpriteScripts/tss-loading",
+          # "TinySpriteScripts/tss-loot",
+          # "TinySpriteScripts/tss-lore",
+          # "TinySpriteScripts/tss-medo",
+          # "TinySpriteScripts/tss-minigames",
+          # "TinySpriteScripts/tss-noticeboards",
+          # "TinySpriteScripts/tss-pcrepairs",
+          # "TinySpriteScripts/tss-quests",
+          # "TinySpriteScripts/tss-recycle",
+          # "TinySpriteScripts/tss-restaurant",
+          "TinySpriteScripts/tss-scoreboard",
+          "TinySpriteScripts/tss-setbomb",
+          # "TinySpriteScripts/tss-shops",
+          # "TinySpriteScripts/tss-skills",
+          # "TinySpriteScripts/tss-stashbox",
+          "TinySpriteScripts/tss-stashes",
+          # "TinySpriteScripts/tss-taxijob",
+          "TinySpriteScripts/tss-templatescript",
+          "TinySpriteScripts/tss-topscards",
+          # "TinySpriteScripts/tss-trapper",
+          # "TinySpriteScripts/tss-weedshop",
+          "TinySpriteScripts/tss-wheelchair",
+          "TinySpriteScripts/tss-yoga",
+        ]
+    steps:
+      - name: Checkout locales repo
+        uses: actions/checkout@v4
+
+      - name: Checkout consumer repo
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repo }}
+          token: ${{ secrets.SYNC_TOKEN }}   # PAT with repo access
+          path: consumer
+
+      - name: Copy locales into consumer
+        run: |
+          # adjust paths as needed
+          rm -rf consumer/path/to/locales
+          mkdir -p consumer/path/to
+          cp -R locales consumer/path/to/locales
+
+      - name: Create PR in consumer
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.SYNC_TOKEN }}
+          path: consumer
+          commit-message: "chore(locales): sync from locales@${{ github.sha }}"
+          title: "chore(locales): sync from locales"
+          body: |
+            This PR syncs the latest locales from **${{ github.repository }}** @ ${{ github.sha }}.
+          branch: chore/sync-locales
+          delete-branch: true
+          signoff: true
